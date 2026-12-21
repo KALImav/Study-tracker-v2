@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1224">
+<link rel="icon" href="icon-192.png">
+<title>Study Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#0b1224;--bg2:#1d1636;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.09);--text:#f1f5f9;--m:#94a3b8;--g:#2dd4bf;--r:#fb923c;--y:#fbbf24;--l:rgba(255,255,255,.1);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:#0b1224}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;background:linear-gradient(170deg,var(--bg1) 0%,#131b38 55%,var(--bg2) 100%);background-attachment:fixed}
+main{width:100%;max-width:440px;padding:18px 14px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.3px}
+h1:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--r);margin-right:8px}
+h2{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1.4px;margin:28px 0 10px;font-weight:700}
+#neet{font-size:12px;color:var(--y);background:rgba(251,191,36,.12);padding:5px 10px;border-radius:99px}
+#neet:empty{display:none}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.chips button{background:var(--card);color:var(--m);border:1px solid var(--bd);padding:10px 2px;font-size:13px;border-radius:99px;font-weight:600}
+.chips button.on{background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#04202a;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.card.on.study{border-color:var(--g);box-shadow:0 0 22px rgba(45,212,191,.18)}
+.card.on.idle{border-color:var(--r);box-shadow:0 0 22px rgba(251,146,60,.18)}
+.label{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1.2px;display:flex;justify-content:space-between}
+.time{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.study .time{color:var(--g)}.idle .time{color:var(--r)}
+button{border:0;border-radius:16px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btns button{flex:1;padding:16px}
+#toggle{background:linear-gradient(135deg,#14b8a6,#38bdf8);color:#04202a}
+#toggle.stop{background:linear-gradient(135deg,#fb7185,#fb923c);color:#fff}
+.sec{background:var(--card);color:var(--m);border:1px solid var(--bd)!important;font-size:14px!important;padding:12px!important}
+.ratio{font-size:13px;color:var(--m);text-align:center;margin:8px 0}
+.banner{background:linear-gradient(135deg,#fbbf24,#fb923c);color:#2a1300;border-radius:14px;padding:12px;font-weight:700;text-align:center;margin:10px 0}
+.thought{background:rgba(251,191,36,.1);border:1px solid var(--y);border-radius:16px;padding:14px;margin-top:12px;color:var(--y);text-align:center;font-weight:600}
+input,select{background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--bd);border-radius:10px;padding:9px;font-size:14px;font-family:inherit;min-width:0}
+#topic{width:100%;margin-top:10px}
+input[type=number]{width:80px}input[type=date]{width:150px}
+.goal{display:flex;align-items:center;gap:16px}
+svg{width:110px;height:110px;flex:none}
+circle{fill:none;stroke-width:10}
+.bg{stroke:var(--l)}
+#arc{stroke:var(--g);stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;transform:rotate(-90deg);transform-origin:60px 60px}
+#arc.done{stroke:var(--y)}
+.goal b{display:block;font-size:20px}.goal small{color:var(--m)}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--m);margin-top:10px}
+.sum{display:flex;gap:10px}.sum .card{flex:1;margin:0;padding:12px 14px}.sum .time{font-size:20px}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sb{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--m)}
+.sb b{display:block;color:var(--text);font-size:16px}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;font-size:12px;color:var(--m)}
+.mini b{display:block;color:var(--text);font-size:16px;margin:2px 0}.mini em{font-style:normal;font-size:11px;color:var(--y)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:124px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--m)}
+.bar i{display:block;width:100%;background:linear-gradient(180deg,#2dd4bf,#38bdf8);border-radius:5px 5px 0 0;min-height:2px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat i{aspect-ratio:1;background:var(--r);border-radius:5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:14px}
+.row small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.row b{color:var(--g)}.row span{color:var(--r)}
+.x{background:none;color:var(--m);padding:2px 6px;font-size:14px;border-radius:8px}
+.tools{margin-top:26px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:4px 16px 16px}
+.tools summary{cursor:pointer;padding:14px 0 6px;color:var(--m);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.pomo{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;color:var(--m)}
+.pomo input{width:20px;height:20px}
+#madd{background:linear-gradient(135deg,#14b8a6,#38bdf8);color:#04202a;padding:10px 16px;font-size:14px;border-radius:12px}
+.subg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;cursor:pointer;user-select:none}
+.tile span{display:flex;justify-content:space-between;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin-top:4px}
+.tile.on{border-color:var(--g);box-shadow:0 0 18px rgba(45,212,191,.2)}.tile.on b{color:var(--g)}.tile.paused{border-style:dashed;border-color:var(--y);opacity:.85}
+.tile.act.on{border-color:var(--y);box-shadow:0 0 18px rgba(251,191,36,.18)}.tile.act.on b{color:var(--y)}
+.ax{font-style:normal;color:var(--m);padding:0 4px}
+#an{flex:1}
+.streak{text-align:center;border-color:rgba(251,191,36,.35)}
+.sk{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.sk b{font-size:60px;font-weight:800;color:var(--y);line-height:1}
+.sk span{color:var(--m);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.dots{display:flex;justify-content:space-between;margin:14px 4px 4px}
+.dt{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--m);font-size:11px}
+.dt i{width:26px;height:26px;border-radius:50%;background:var(--l)}
+.dt.on i{background:linear-gradient(135deg,#fbbf24,#fb923c)}
+.dt.td i{outline:2px solid var(--g);outline-offset:2px}
+.msg{margin-top:10px;font-weight:600}
+.sbest{color:var(--m);font-size:12px;margin-top:6px}
+.shy{margin-top:8px;padding:12px;border-radius:12px;background:rgba(251,191,36,.08);color:var(--y);font-style:italic;white-space:pre-line;line-height:1.6;font-size:15px}
+.pb{height:10px;background:var(--l);border-radius:99px;overflow:hidden;margin-top:8px}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#fbbf24);border-radius:99px}
+.lv{display:flex;justify-content:space-between;align-items:baseline}.lv b{font-size:22px;color:var(--y)}.lv span{font-size:12px;color:var(--m)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;padding:8px 0;background:#0b1224}
+.tabs button{flex:1;padding:11px;background:var(--card);color:var(--m);border:1px solid var(--bd);border-radius:12px;font-size:14px}
+.tabs button.on{background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#04202a}
+.chl{display:grid;grid-template-columns:1fr;gap:8px}
+details.ch{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:0 12px}
+.ch summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none;font-size:14px}
+.ch summary::-webkit-details-marker{display:none}
+.ch summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--m)}
+.tp{padding:8px 0;border-top:1px solid var(--l);font-size:14px}
+.tp label{display:flex;align-items:center;gap:8px}
+.hi{color:var(--r);font-size:10px;letter-spacing:1px}.lo{color:var(--m);font-size:10px;letter-spacing:1px}
+.rv{display:flex;align-items:center;gap:7px;margin:6px 0 0 28px}.rv small{color:var(--m);font-size:11px;margin-right:2px}
+input[type=checkbox]{accent-color:#2dd4bf;width:20px;height:20px;flex:none}
+.rv input{width:18px;height:18px}
+.ta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--m)}.ta input[type=number]{width:72px}.ta label{display:flex;align-items:center;gap:4px}
+.dh{font-size:13px;color:var(--y);margin:14px 0 6px;font-weight:700}.dh small{color:var(--m);font-weight:400;margin-left:6px}
+.chp em{font-style:normal;font-size:11px;background:rgba(45,212,191,.12);color:var(--g);padding:2px 7px;border-radius:99px;margin:4px 4px 0 0;display:inline-block}
+.chp em.a{background:rgba(251,191,36,.12);color:var(--y)}
+.heat i{cursor:pointer}
+@media(min-width:720px){main{max-width:880px}.subg{grid-template-columns:repeat(4,1fr)}.chl{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){main{max-width:1080px}}
+.cd{text-align:center;border-color:rgba(251,191,36,.35)}.cd .time{font-size:34px;color:var(--y)}
+#testg{grid-template-columns:1fr 1fr}#tsub{grid-template-columns:repeat(4,1fr);margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>STUDY TRACKER</h1><div id="neet"></div></div>
+<nav class="tabs"><button class="on" data-t="tm">Timer</button><button data-t="sy">Syllabus</button><button data-t="ts">Tests</button></nav>
+<div id="p_tm">
+<div class="card cd"><div class="label"><span>NEET countdown (exam 2 PM)</span></div><div class="time" id="cdt">--</div><div class="ratio" id="cdh"></div></div>
+<div class="card study" id="cs"><div class="label"><span>Total studied (subjects + tests)</span><span id="ss"></span></div><div class="time" id="ts">00:00:00</div></div>
+<div class="subg" id="subg"></div>
+<div class="card idle" id="ci"><div class="label"><span>Not studying (everything else)</span><span id="si"></span></div><div class="time" id="ti">00:00:00</div></div>
+<div class="ratio" id="ratio"></div>
+<div class="banner" id="banner" hidden></div>
+<h2>Test & analysis (counts as study)</h2>
+<div class="chips" id="tsub"></div>
+<div class="subg" id="testg"></div>
+<h2>Other activities</h2>
+<div class="subg" id="actg"></div>
+<div class="st"><input type="text" id="an" maxlength="20" placeholder="New activity name"><button id="aadd" class="sec">Add</button></div>
+<div class="btns"><button class="sec" id="pause">Pause</button><button class="sec" id="cont" hidden>Continue</button></div>
+<div class="btns"><button class="sec" id="end">End session</button><button class="sec" id="reset">Reset</button></div>
+<div class="card" id="after" hidden><div class="label"><span>Session saved</span></div><input type="text" id="topic" maxlength="60" placeholder="What did you study? (optional)"><div class="btns"><button class="sec" id="tsave">Save topic</button><button class="sec" id="tskip">Skip</button></div></div>
+
+<h2>Daily goal</h2>
+<div class="card goal">
+<svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52"/><text id="rt" x="60" y="67" text-anchor="middle" fill="#eef1f5" font-size="22" font-weight="700">0%</text></svg>
+<div><b id="rs2">0h 0m / 8h</b><small id="streak">0 day streak</small><small id="left" style="display:block;margin-top:2px;color:var(--y)"></small>
+<div class="st"><span>Goal (hours)&nbsp;</span><input type="number" id="goal" min="1" max="18" step="0.5"></div></div>
+</div>
+<div class="thought" id="thought" hidden></div>
+<h2>Streak</h2>
+<div class="card streak"><div class="sk"><b id="sn">0</b><span>🔥 day streak</span></div><div class="dots" id="dots"></div><div class="msg" id="smsg"></div><div class="sbest" id="sbest"></div><div class="sbest" style="margin-top:14px">✨ Shayari of the day</div><div class="shy" id="shy"></div><div class="sbest" style="margin-top:14px">🔥 Josh of the day</div><div class="shy" id="dlg"></div></div>
+<h2>Doctor journey</h2>
+<div class="card"><div class="lv"><b id="lvn">Lv 1</b><span id="lvh"></span></div><div class="pb"><i id="lvb"></i></div><div class="sbest" id="lvt"></div><div class="sbest" style="margin-top:16px">Road to NEET</div><div class="pb"><i id="rdb"></i></div><div class="sbest" id="rdt"></div></div>
+
+
+<h2>Today (saved sessions)</h2>
+<div class="sum"><div class="card study"><div class="label">Studied</div><div class="time" id="hs">0h 0m</div></div><div class="card idle"><div class="label">Not studying</div><div class="time" id="hi">0h 0m</div></div></div>
+<div class="subs" id="subs"></div>
+
+<h2>This week</h2>
+<div class="sum3" id="week"></div>
+<h2>Last 7 days (study hours)</h2>
+<div class="bars" id="bars"></div>
+<h2>Last 28 days</h2>
+<div class="heat" id="heat"></div>
+<div class="sbest">Tap any day to see what you did</div><div id="dayd" hidden style="margin-top:10px"></div>
+<h2>Daily log (all days)</h2>
+<div id="days"></div>
+<h2>Recent sessions</h2>
+<div id="list"></div>
+<details class="tools"><summary>Tools &amp; settings</summary>
+<div class="st"><span>NEET date</span><input type="date" id="nd"></div>
+<div class="st"><span>Add offline study (coaching class, self study)</span></div>
+<div class="st"><select id="msub"></select><input type="number" id="mmin" placeholder="min" min="1" max="1440"><button id="madd">Add</button></div>
+<label class="pomo"><input type="checkbox" id="pomo"> Pomodoro alerts (50 min study, 10 min break)</label>
+<div class="btns"><button class="sec" id="pin">Set PIN lock</button><button class="sec" id="unpin">Remove PIN</button></div>
+<div class="btns"><button class="sec" id="bk">Backup</button><button class="sec" id="rs">Restore</button></div>
+<div class="btns"><button class="sec" id="clearH">Clear history</button></div>
+</details>
+</div>
+<div id="p_sy" hidden><h2>Syllabus progress</h2><div class="card" id="sylsum"></div><div class="sbest" style="margin:6px 0 0">Tick a chapter to mark all its topics. HIGH topics get 6 revisions, LOW topics get 3, and Biology chapters get 5 NCERT reads.</div><div id="sylbody"></div></div>
+<div id="p_ts" hidden><div class="st"><span>Batch</span><select id="bsel"></select></div><h2>Next test</h2><div class="card" id="tsnext"></div><div class="sum3" id="tsstats"></div><h2>Tests: enter marks, tick when analysed</h2><div id="tslist"></div><h2>Chapter progress (analysed tests)</h2><div id="tsch"></div></div>
+</main>
+<script>
+(async()=>{
+const LK='stLock',KEYS=['studyTracker3','studyTrackerHist1','studyCfg2','studySyl1','studyTests1'],mem={};
+let key=null,q=Promise.resolve();
+const b64=u=>{let r='';u.forEach(x=>r+=String.fromCharCode(x));return btoa(r)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const derive=async(pin,salt)=>{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const enc=async v=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(v))));return 'enc:'+b64(iv)+':'+b64(ct)};
+const dec=async x=>{const p=x.split(':');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(p[1])},key,ub(p[2]))))};
+const ld=(k,d)=>mem[k]!==undefined?mem[k]:d;
+const sv=(k,v)=>{mem[k]=v;q=q.then(async()=>{try{localStorage.setItem(k,key?await enc(mem[k]):JSON.stringify(mem[k]))}catch(e){}})};
+async function boot(){
+  let lock=null;try{lock=JSON.parse(localStorage.getItem(LK))}catch(e){}
+  if(lock){
+    for(let i=0;i<5&&!key;i++){const pin=prompt(i?'Wrong PIN. Try again:':'Enter PIN');if(pin===null)break;try{key=await derive(pin,ub(lock.salt));await dec(lock.chk)}catch(e){key=null}}
+    if(!key){document.body.innerHTML='<p style="padding:30px;color:#94a3b8">Locked. Close and reopen the app to enter your PIN.</p>';return false}
+  }
+  for(const k of KEYS){try{const r=localStorage.getItem(k);if(r)mem[k]=r.startsWith('enc:')?await dec(r):JSON.parse(r)}catch(e){}}
+  return true;
+}
+if(!(await boot()))return;
+const $=id=>document.getElementById(id);
+const SUB={P:'Physics',C:'Chemistry',B:'Botany',Z:'Zoology'};
+const K='studyTracker3',HK='studyTrackerHist1',CK='studyCfg2';
+const TH=['Goal smashed. This discipline is what makes a doctor.','You did more than planned today. Future you says thank you.','Small hours, repeated daily, become an MBBS seat.','You beat yesterday’s version of you. Do it again tomorrow.','Consistency, not luck, builds champions. Rest well.','Every extra minute today is a mark you will not lose in the exam.'];
+let s=Object.assign({cur:null,since:0,ps:0,tot:{}},ld(K,{}));
+let hist=ld(HK,[]),cfg=Object.assign({goal:8,neet:'',pomo:false,th:null,acts:['Gaming','Exercise','Phone']},ld(CK,{}));
+if(!cfg.neet)cfg.neet='2027-05-02';
+let todayS=0,al=false,iv=null,la=-1,runEl=null,pausedKey=null;
+const SK=Object.keys(SUB),isS=k=>SUB[k]!==undefined,TK3=['P','C','Z','B'],TN={P:'Physics',C:'Chemistry',Z:'Zoology',B:'Botany'},isSt=k=>!!k&&(isS(k)||(k[1]===':'&&'tx'.includes(k[0])));
+const dk=t=>new Date(t).toLocaleDateString('en-CA');
+const hm=ms=>Math.floor(ms/36e5)+'h '+Math.floor(ms%36e5/6e4)+'m';
+const fmt=ms=>{const t=Math.floor(ms/1000);return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')};
+function commit(){const n=Date.now();if(s.cur)s.tot[s.cur]=(s.tot[s.cur]||0)+n-s.since;s.since=n}
+const live=k=>(s.tot[k]||0)+(s.cur===k?Date.now()-s.since:0);
+const tlive=()=>TK3.reduce((a,k)=>a+live('t:'+k),0);
+const alive=()=>TK3.reduce((a,k)=>a+live('x:'+k),0);
+const stud=()=>SK.reduce((a,k)=>a+live(k),0)+tlive()+alive();
+function ring(t){const g=cfg.goal*36e5,p=g?t/g:0,a=$('arc');a.style.strokeDashoffset=327*(1-Math.min(p,1));a.classList.toggle('done',p>=1);$('rt').textContent=Math.round(p*100)+'%';$('rs2').textContent=hm(t)+' / '+cfg.goal+'h';$('left').textContent=p>=1?'Goal reached':hm(Math.max(g-t,0))+' left today'}
+function note(m){al=true;const b=$('banner');b.textContent=m;b.hidden=false;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function tick(){
+  const n=Date.now(),st=stud(),id=live('idle');
+  $('ts').textContent=fmt(st);$('ti').textContent=fmt(id);
+  const activeK=s.cur||pausedKey;if(runEl&&activeK)runEl.textContent=fmt(runEl.closest('#testg')?(activeK[0]==='x'?alive():tlive()):live(activeK));
+  const tot=st+id;$('ratio').textContent=tot?'Focus: '+Math.round(st/tot*100)+'%':'';
+  ring(todayS+st);
+  if(cfg.pomo&&s.cur&&!al){const e=n-s.ps;if(isSt(s.cur)&&e>=3e6)note('50 minutes done. Take a 10 minute break.');else if(s.cur==='idle'&&e>=6e5)note('Break over. Pick a subject.')}
+  document.title=isSt(s.cur)?fmt(live(s.cur))+' · '+(SUB[s.cur]||'Test'):'Study Tracker';
+}
+function loop(){clearInterval(iv);iv=null;if(s.cur&&!document.hidden)iv=setInterval(tick,1000)}
+const tile=(k,name,a)=>'<div class="tile'+(s.cur===k?' on':'')+(pausedKey===k?' paused':'')+(a?' act':'')+'" data-k="'+esc(k)+'"><span>'+esc(name)+(a&&s.cur!==k?'<i class="ax" data-d="'+esc(name)+'">✕</i>':'')+'</span><b>'+fmt(live(k))+'</b></div>';
+function ui(){
+  const c=s.cur,st=c&&isSt(c);
+  $('subg').innerHTML=SK.map(k=>tile(k,SUB[k])).join('');
+  $('actg').innerHTML=cfg.acts.map(a=>tile('a:'+a,a,1)).join('');
+  const ts=cfg.ts||'P',tr=c&&c[0]==='t'&&c[1]===':',ar=c&&c[0]==='x'&&c[1]===':';
+  $('testg').innerHTML='<div class="tile'+(tr?' on':'')+'" data-k="t:'+ts+'"><span>Test · '+TN[ts]+'</span><b>'+fmt(tlive())+'</b></div><div class="tile'+(ar?' on':'')+'" data-k="x:'+ts+'"><span>Analysis · '+TN[ts]+'</span><b>'+fmt(alive())+'</b></div>';
+  $('tsub').innerHTML=TK3.map(k=>'<button data-s="'+k+'"'+(k===ts?' class="on"':'')+'>'+TN[k]+'</button>').join('');
+  const e=document.querySelector('.tile.on b')||document.querySelector('.tile.paused b');runEl=e||null;
+  $('cs').classList.toggle('on',!!st);$('ci').classList.toggle('on',c==='idle');
+  $('ss').textContent=st?'● '+(SUB[c]||'Test'):(pausedKey&&isSt(pausedKey)?'⏸ Paused':'');$('si').textContent=c==='idle'?'● running':(pausedKey==='idle'?'⏸ Paused':'');
+$('pause').hidden=!c;$('cont').hidden=!pausedKey;
+}
+function neet(){const e=$('neet');if(!cfg.neet){e.textContent='';return}const d=Math.ceil((new Date(cfg.neet+'T00:00:00')-Date.now())/864e5);e.textContent=d>1?d+' days to NEET':d===1?'NEET tomorrow. All the best!':d===0?'NEET today':'NEET done'}
+function renderH(){
+  const tk=dk(Date.now()),days={},sub={P:0,C:0,B:0,Z:0},ac={},tc={},xc={};
+  hist.forEach(h=>{const k=dk(h.t),o=days[k]=days[k]||{study:0,idle:0};o.study+=h.study;o.idle+=h.idle;if(k===tk&&h.sub)for(const x in sub)sub[x]+=h.sub[x]||0;if(k===tk&&h.act)for(const x in h.act)ac[x]=(ac[x]||0)+h.act[x];if(k===tk&&h.tst)for(const x in h.tst)tc[x]=(tc[x]||0)+h.tst[x];if(k===tk&&h.ana)for(const x in h.ana)xc[x]=(xc[x]||0)+h.ana[x]});
+  const td=days[tk]||{study:0,idle:0};todayS=td.study;
+  $('hs').textContent=hm(td.study);$('hi').textContent=hm(td.idle);
+  $('subs').innerHTML=Object.keys(SUB).map(x=>'<div class="sb">'+SUB[x]+'<b>'+hm(sub[x])+'</b></div>').join('');
+  $('subs').innerHTML+=Object.keys(ac).map(x=>'<div class="sb">'+esc(x)+'<b>'+hm(ac[x])+'</b></div>').join('');$('subs').innerHTML+=Object.keys(tc).map(x=>'<div class="sb">'+(TN[x]||x)+' test<b>'+hm(tc[x])+'</b></div>').join('');$('subs').innerHTML+=Object.keys(xc).map(x=>'<div class="sb">'+(TN[x]||x)+' analysis<b>'+hm(xc[x])+'</b></div>').join('');const gm=cfg.goal*36e5;let sk=0;const d0=new Date();
+  if(!(days[tk]&&days[tk].study>=gm))d0.setDate(d0.getDate()-1);
+  while(days[dk(d0)]&&days[dk(d0)].study>=gm){sk++;d0.setDate(d0.getDate()-1)}
+  $('streak').textContent=sk+' day goal streak';
+  const ok=k=>days[k]&&days[k].study>=18e5;
+  let cs=0;const d1=new Date();if(!ok(dk(d1)))d1.setDate(d1.getDate()-1);
+  while(ok(dk(d1))){cs++;d1.setDate(d1.getDate()-1)}
+  let bs=0,run=0,prev=null;Object.keys(days).sort().forEach(k=>{if(!ok(k))return;run=prev&&Math.round((new Date(k+'T00:00:00')-new Date(prev+'T00:00:00'))/864e5)===1?run+1:1;prev=k;if(run>bs)bs=run});
+  const tdone=ok(tk);let dots='';
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dk(d);dots+='<div class="dt'+(ok(k)?' on':'')+(k===tk?' td':'')+'"><i></i><small>'+d.toLocaleDateString('en',{weekday:'narrow'})+'</small></div>'}
+  $('sn').textContent=cs;$('dots').innerHTML=dots;
+  const mile=[100,50,30,21,14,7,3].includes(cs)&&tdone?'🏆 '+cs+' day milestone! ':'';
+  $('smsg').textContent=mile+(cs===0?'Start today with 30 minutes. Day 1 is the hardest and the most important.':!tdone?'Study 30 minutes today to keep your '+cs+' day streak alive.':cs<3?'Great start. Keep the chain going.':cs<7?'You are building a habit. Do not break the chain.':cs<14?'One week strong. Toppers are made like this.':cs<30?'Unstoppable. Every day is a mark in NEET.':'Legend level. This consistency gets you into MBBS.');
+  $('sbest').textContent='Best streak: '+Math.max(bs,cs)+' days · Days studied: '+Object.keys(days).filter(ok).length+' · A day counts at 30+ minutes';
+  const FAM=[
+  [["Sapne bade hain to lambi hogi raah","Har mod par milti hai nayi si raah","Pasine se bhigti hai manzil ki raah","Jo na ruke kabhi, wahi paata hai raah"],["Chalta reh tu, kat jayegi har raah","Hausla ho saath to chhoti hai har raah","Aaj ka kadam hi banata hai kal ki raah"]],
+  [["Dar ko dil se nikaal, aage badh kar","Kitaab se dosti, har subah tu kar","Neend ko thoda sa, qurbaan tu kar","Pehli kiran ke saath shuru tu kar"],["Doctor ka sapna poora ek din tu kar","Aaj thoda aur padh, wada poora kar","Haar ko jeet mein badal, himmat tu kar"]],
+  [["Mehnat ke dum par aayegi ek din jeet","Haar ke baad hi mehakti hai jeet","Kadam kadam seekhne se milti hai jeet","Sabr aur lagan se judi hai jeet"],["Tu bas chalta reh, teri hi hogi jeet","Jo raat jaag kar padhe, usi ki hai jeet","NEET ki manzil par likhi hai teri jeet"]],
+  [["Mehnat se chamakte hain aasman ke sitare","Raat bhar jaage jo, wahi chhoote sitare","Himmat ke aage jhukte hain saare sitare","Kitabon mein chhupe hain kal ke sitare"],["Tu bhi ek din chhoo lega ye sitare","Doctor ban kar tod laayega tu sitare","Aaj ka pasina kal banega sitare"]],
+  [["Raaste kathin hain, par nahi hai kuch bhi mushkil","Dil mein thaan le to kya hai mushkil","Roz thoda sa padhna nahi hai mushkil","Himmat saath ho to nahi koi mushkil"],["Ek ek chapter se aasan hogi mushkil","Jo darta nahi, uske liye chhoti hai mushkil","Aaj tu dat ja, kal haar jayegi mushkil"]],
+  [["Dhundhli sahi, par saaf hai meri manzil","Har pehla kadam hi banata hai manzil","Sabr ka phal mehnat se milti hai manzil","Raat ke baad subah, phir subah ke baad manzil"],["Rukna nahi, tujhe pukarti hai manzil","Ek din bulayegi tujhe teri manzil","White coat pehen ke milegi teri manzil"]],
+  [["Aaj ki mehnat hi banegi tera kal","Jo aaj jaag raha hai, usi ka hai kal","Thoda aaj sehle, sunehra hoga kal","Beet jayega waqt, mat taal tu kal"],["Aaj hi likh de apna ujjwal kal","Aaj se shuru kar, taal mat tu kal","Aaj ka dard hi, mithaas dega kal"]],
+  [["Dar ke aage jeet hai, bas rakh himmat","Kamyabi ki chaabi hai teri himmat","Thak jaaye jab tu, yaad kar apni himmat","Raste khud bante hain, jab ho himmat"],["Tu nahi harega, saath hai teri himmat","Chhoti si koshish bhi banegi himmat","Har subah rab se maang le himmat"]],
+  [["Aankhon mein jo palte hain, wahi hain sapne","Mehnat ke dum par sach hote hain sapne","Neend se bade hote hain kuch sapne","Jaag kar dekho, tabhi poore hote hain sapne"],["Doctor wale sach honge tere sapne","Tu chal, tere saath chalenge sapne","Maa ki dua se poore honge sapne"]],
+  [["Andhere ke baad aati hai roshni","Kitab ke panno se phootti hai roshni","Mehnat ke diye se jalti hai roshni","Tere iraadon mein basi hai roshni"],["Tu khud ban ja apni roshni","Raah dikhayegi tujhe teri roshni","Har haar ke baad nayi hai roshni"]],
+  [["Mehnat ke aage jhukta hai waqt","Kal ka sach hai, aaj ka waqt","Kitaab khol, kimti hai ye waqt","Jo kadar kare apna, uska hai waqt"],["Tu padhta reh, badlega waqt","Aaj sahi to kal tera hoga waqt","Ek din tera hoga ye waqt"]],
+  [["Mehnat par rakh apna poora yaqeen","Dua saath hai, rakh khud par yaqeen","Haar kar bhi na tootne de yaqeen","Subah ki tarah ujla hai mera yaqeen"],["Tu ban jayega doctor, hai mujhe yaqeen","Jeet teri hogi, bas rakh yaqeen","NEET ke din bhi rakhna yehi yaqeen"]],
+  [["Mushkil sahi, par haseen hai ye safar","Ek ek din se banta hai lamba safar","Thak kar mat ruk, abhi baaki hai safar","Kitabon se shuru hua hai ye safar"],["Doctor ban kar hi rukega tera safar","Maa ki dua saath hai, chalta reh safar","Har subah naya hai, jaari rakh safar"]]];
+  const ix=Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(2026,10,29))/864e5),ii=Math.max(0,ix);
+  if(ii>154)$('shy').textContent='Tumne apna best diya.\nWell done, future doctor!';
+  else if(ii===153)$('shy').textContent='Kal tumhara din hai.\nAaj halka padho, jaldi soyo. All the best, future doctor!';
+  else if(ii===154)$('shy').textContent='Aaj wo din hai. Gehri saans lo,\nbharosa rakho. All the best, doctor sahab!';
+  else{const f=FAM[ii%13],j=Math.floor(ii/13);$('shy').textContent=f[0][j%4]+'\n'+f[1][Math.floor(j/4)%3]}
+  const LV=[[0,'Aspirant'],[25,'Intern'],[75,'Resident'],[150,'Registrar'],[300,'Surgeon'],[500,'Consultant'],[800,'Chief Doctor']];
+  const hrs=Object.keys(days).reduce((a,k)=>a+days[k].study,0)/36e5;let li=0;LV.forEach((x,i)=>{if(hrs>=x[0])li=i});const nx=LV[li+1];
+  $('lvn').textContent='Lv '+(li+1)+' · '+LV[li][1];$('lvh').textContent=Math.floor(hrs)+'h studied';
+  $('lvb').style.width=(nx?Math.min(100,(hrs-LV[li][0])/(nx[0]-LV[li][0])*100):100)+'%';
+  $('lvt').textContent=nx?Math.ceil(nx[0]-hrs)+'h more to become '+nx[1]:'Top level reached. You are a Chief Doctor!';
+  const st0=new Date(2026,10,29),en=new Date(cfg.neet+'T00:00:00'),nw=new Date(),pp=Math.max(0,Math.min(1,(nw-st0)/(en-st0))),dleft=Math.ceil((en-nw)/864e5);
+  $('rdb').style.width=(pp*100).toFixed(1)+'%';
+  $('rdt').textContent=dleft>0?Math.round(pp*100)+'% of the journey done · '+dleft+' days left':'The day has come. All the best!';
+  const OP=['Sun, mushkilein bhi tujhse darti hain.','Waqt ko khud likhna padta hai, bhai.','Thakaan bahana hai, hausla asli hai.','Jab tak sans hai, tab tak sapna zinda hai.','Duniya dekhegi, jab tu uthega.','Kitaab ko dost bana, duniya khud jhukegi.','Haar mat maan, haar bas ek mod hai.','Jo aaj roke, wo kal salaam karega.','Neend baad mein, pehle NEET.','Dard jitna gehra, jeet utni badi.','Ek rank, ek sapna, ek hi jazba.','Bheed mein khade rehna nahi, bheed se upar uthna hai.','Aaj ka pasina, kal ki pehchaan hai.'];
+  const CL=['Tu ruk mat, tu jhuk mat, tu hoga doctor.','Chal, kitaab utha, ye din tera hai.','Aaj thodi aur mehnat, kal poori duniya teri.','White coat tera intezaar kar raha hai.','Ye jung hai, aur tu iska yoddha hai.','Jeetna tera haq hai, bas ise kamaa le.','Mushkil se aankh mila, wo khud peeche hatega.','Ek din log kahenge, ye wahi ladka hai.','Dil mein aag rakh, diya mat bujhne de.','Is baar NEET ko jhukna hi padega.','Aaj ka din bekaar nahi jaane dena.','Maa-baap ki dua tere saath hai, aage badh.'];
+  $('dlg').textContent=ii>154?'Jao, jeet ke aao!':OP[ii%13]+'\n'+CL[Math.floor(ii/13)%12];
+  const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push({v:(days[dk(d)]||{study:0}).study,l:d.toLocaleDateString('en',{weekday:'short'})})}
+  const mx=Math.max(...wk.map(x=>x.v),1);
+  $('bars').innerHTML=wk.map(x=>'<div class="bar"><div>'+(x.v?(x.v/36e5).toFixed(1):'')+'</div><i style="height:'+Math.round(x.v/mx*70)+'px"></i><div>'+x.l+'</div></div>').join('');
+  let hh='';for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=(days[dk(d)]||{study:0}).study;hh+='<i data-k="'+dk(d)+'" style="opacity:'+(v?Math.max(.25,Math.min(1,v/(gm||1))).toFixed(2):.08)+'"></i>'}
+  $('heat').innerHTML=hh;
+  const keys=Object.keys(days).sort().reverse();let tS=0;keys.forEach(k=>{tS+=days[k].study});
+  $('days').innerHTML=(keys.length?'<div class="ratio">All time: '+hm(tS)+' over '+keys.length+' days</div>':'<div class="ratio">No days saved yet.</div>')+keys.map(k=>'<div class="row"><div>'+new Date(k+'T00:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'})+'</div><div><b>'+hm(days[k].study)+'</b> / <span>'+hm(days[k].idle)+'</span></div></div>').join('');
+  let w1=wk.reduce((a,x)=>a+x.v,0),w0=0;for(let i=13;i>=7;i--){const d=new Date();d.setDate(d.getDate()-i);w0+=(days[dk(d)]||{study:0}).study}
+  const best=Math.max(0,...keys.map(k=>days[k].study)),dl=w0?Math.round((w1-w0)/w0*100):null;
+  $('week').innerHTML='<div class="mini">This week<b>'+hm(w1)+'</b><em>'+(dl===null?'&nbsp;':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% vs last')+'</em></div><div class="mini">Daily avg<b>'+hm(w1/7)+'</b><em>&nbsp;</em></div><div class="mini">Best day<b>'+hm(best)+'</b><em>all time</em></div>';
+  const SN={P:'Phy',C:'Chem',B:'Bot',Z:'Zoo'};let lk='',lh='';
+  hist.map((h,i)=>[h,i]).slice(-30).reverse().forEach(([h,i])=>{const k=dk(h.t),d=new Date(h.t);
+    if(k!==lk){lk=k;lh+='<div class="dh" data-k="'+k+'">'+d.toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})+' · '+hm((days[k]||{study:0}).study)+' studied<small>tap for details</small></div>'}
+    const chips=Object.keys(h.sub||{}).filter(x=>h.sub[x]>0).map(x=>'<em>'+(SN[x]||x)+' '+hm(h.sub[x])+'</em>').join('')+Object.keys(h.tst||{}).map(x=>'<em>'+(SN[x]||x)+' test '+hm(h.tst[x])+'</em>').join('')+Object.keys(h.ana||{}).map(x=>'<em>'+(SN[x]||x)+' analysis '+hm(h.ana[x])+'</em>').join('')+Object.keys(h.act||{}).map(x=>'<em class="a">'+esc(x)+' '+hm(h.act[x])+'</em>').join('');
+    lh+='<div class="row"><div>'+d.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})+(h.n?'<small>'+esc(h.n)+'</small>':'')+'<div class="chp">'+chips+'</div></div><div><b>'+hm(h.study)+'</b> / <span>'+hm(h.idle)+'</span> <button class="x" data-i="'+i+'">✕</button></div></div>'});
+  $('list').innerHTML=lh||'<div class="ratio">No sessions yet.</div>';
+  const th=$('thought');if(cfg.th&&cfg.th.d===tk){th.textContent=cfg.th.t;th.hidden=false}else th.hidden=true;
+}
+const pick=k=>{pausedKey=null;commit();s.cur=s.cur===k?'idle':k;s.ps=s.since=Date.now();al=false;$('banner').hidden=true;$('after').hidden=true;sv(K,s);ui();tick();loop()};
+const tp=e=>{const d=e.target.dataset;if(d&&d.d){if(confirm('Remove '+d.d+'?')){cfg.acts=cfg.acts.filter(a=>a!==d.d);sv(CK,cfg);ui()}return}const t=e.target.closest('.tile');if(t)pick(t.dataset.k)};
+$('subg').onclick=tp;$('actg').onclick=tp;$('testg').onclick=tp;
+$('tsub').onclick=e=>{const x=e.target.dataset&&e.target.dataset.s;if(!x)return;cfg.ts=x;sv(CK,cfg);const p=s.cur&&s.cur[1]===':'&&'tx'.includes(s.cur[0])?s.cur[0]:null;if(p){commit();s.cur=p+':'+x;sv(K,s)}ui();tick()};
+$('aadd').onclick=()=>{const v=$('an').value.trim().slice(0,20);if(!v||cfg.acts.includes(v))return;cfg.acts.push(v);sv(CK,cfg);$('an').value='';ui()};
+$('end').onclick=()=>{
+  commit();const sub={},act={},tst={},ana={};let study=0,all=s.tot.idle||0;
+  for(const k in s.tot){if(isS(k)){sub[k]=s.tot[k];study+=s.tot[k];all+=s.tot[k]}else if(k.startsWith('a:')){act[k.slice(2)]=s.tot[k];all+=s.tot[k]}else if(k.startsWith('t:')){tst[k.slice(2)]=s.tot[k];study+=s.tot[k];all+=s.tot[k]}else if(k.startsWith('x:')){ana[k.slice(2)]=s.tot[k];study+=s.tot[k];all+=s.tot[k]}}
+  if(all>1000){hist.push({t:Date.now(),study,idle:s.tot.idle||0,sub,act,tst,ana});sv(HK,hist);la=hist.length-1;$('topic').value='';$('after').hidden=false}
+  pausedKey=null;s={cur:null,since:0,ps:0,tot:{}};sv(K,s);
+  renderH();
+  if(todayS>0&&todayS>=cfg.goal*36e5){cfg.th={d:dk(Date.now()),t:TH[Math.floor(Math.random()*TH.length)]};sv(CK,cfg);renderH()}
+  $('banner').hidden=true;ui();tick();loop();
+};
+$('pause').onclick=()=>{if(!s.cur)return;commit();pausedKey=s.cur;s.cur=null;sv(K,s);ui();tick();loop()};
+$('cont').onclick=()=>{if(!pausedKey)return;s.cur=pausedKey;pausedKey=null;s.ps=s.since=Date.now();al=false;$('banner').hidden=true;sv(K,s);ui();tick();loop()};
+$('reset').onclick=()=>{if(confirm('Reset the running timers?')){pausedKey=null;pausedKey=null;s={cur:null,since:0,ps:0,tot:{}};sv(K,s);ui();tick();loop()}};
+$('pomo').onchange=e=>{cfg.pomo=e.target.checked;sv(CK,cfg)};
+$('goal').onchange=e=>{const v=parseFloat(e.target.value);if(v>0){cfg.goal=v;sv(CK,cfg);renderH();tick()}};
+$('nd').onchange=e=>{cfg.neet=e.target.value;sv(CK,cfg);neet();cd()};
+$('clearH').onclick=()=>{if(confirm('Delete all saved sessions?')){hist=[];sv(HK,hist);renderH();tick()}};
+$('bk').onclick=()=>{const j=JSON.stringify({hist,cfg});try{navigator.clipboard.writeText(j).then(()=>alert('Backup copied. Paste it in Notes or WhatsApp.'),()=>prompt('Copy this backup:',j))}catch(e){prompt('Copy this backup:',j)}};
+$('rs').onclick=()=>{const j=prompt('Paste your backup here:');if(!j)return;try{const a=JSON.parse(j),h=Array.isArray(a)?a:a.hist;if(!Array.isArray(h))throw 0;hist=h;if(a.cfg)cfg=Object.assign(cfg,a.cfg);sv(HK,hist);sv(CK,cfg);renderH();neet();tick();alert('Restored.')}catch(e){alert('Invalid backup.')}};
+$('tsave').onclick=()=>{const v=$('topic').value.trim().slice(0,60);if(v&&hist[la]){hist[la].n=v;sv(HK,hist);renderH()}$('after').hidden=true};
+$('tskip').onclick=()=>{$('after').hidden=true};
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('msub').innerHTML=Object.keys(SUB).map(x=>'<option value="'+x+'">'+SUB[x]+'</option>').join('');
+$('madd').onclick=()=>{const m=parseInt($('mmin').value);if(!(m>0&&m<=1440))return;const x=$('msub').value;hist.push({t:Date.now(),study:m*6e4,idle:0,sub:{[x]:m*6e4},n:'Manual entry'});sv(HK,hist);$('mmin').value='';renderH();tick()};
+$('list').onclick=e=>{const dh=e.target.closest('.dh');if(dh){showDay(dh.dataset.k);$('dayd').scrollIntoView({behavior:'smooth'});return}const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;if(confirm('Delete this session?')){hist.splice(+i,1);$('after').hidden=true;sv(HK,hist);renderH();tick()}};
+$('pin').onclick=async()=>{const p=prompt('Choose a PIN (4+ characters). If you forget it, your data cannot be recovered.');if(!p||p.length<4)return;const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);localStorage.setItem(LK,JSON.stringify({salt:b64(salt),chk:await enc('ok')}));sv(K,s);sv(HK,hist);sv(CK,cfg);alert('PIN lock is on. Data is encrypted on this device.')};
+$('unpin').onclick=()=>{if(!confirm('Remove the PIN and store data unencrypted?'))return;key=null;localStorage.removeItem(LK);sv(K,s);sv(HK,hist);sv(CK,cfg)};
+const SYK='studySyl1',TKY='studyTests1';
+const SYT=`0|Physics
+Basic Maths & Calculus~Trigonometry;Differentiation;Graphs~Algebra;Binomial;AP and GP;Logarithms;Coordinate geometry
+Vectors~Addition and subtraction;Dot product;Cross product~Resolution;Unit vector
+Units & Measurements~Dimensional analysis;Significant figures;Errors;Vernier and screw gauge~SI units;Dimensional constants
+Motion in a Straight Line~Graphs of motion;Free fall;Kinematic equations;Variable acceleration~Average speed;Relative velocity
+Motion in a Plane~Projectile motion;Relative velocity;Circular motion~Vector basics
+Laws of Motion~Friction;Newtons second law;Circular dynamics~Momentum and impulse;Equilibrium of forces
+Work, Energy & Power~Work-energy theorem;Power;Spring energy~Conservative forces
+Centre of Mass & Collisions~Collisions;Centre of mass;Momentum conservation~Impulse in collisions
+Rotational Motion~Moment of inertia;Torque and angular momentum;Rolling motion~Parallel and perpendicular axes;Radius of gyration
+Gravitation~Escape speed;Satellite motion;Variation of g;Keplers laws~Gravitational potential energy
+Mechanical Properties of Solids~Youngs modulus;Stress-strain curve~Bulk and shear modulus;Elastic energy
+Mechanical Properties of Fluids~Viscosity and terminal velocity;Surface tension;Bernoulli principle~Pascals law;Buoyancy
+Thermal Properties of Matter~Heat transfer;Calorimetry~Thermal expansion;Latent heat
+Kinetic Theory~RMS speed and energy;Mean free path;Specific heats~Gas laws
+Thermodynamics~First law;Thermodynamic processes;Carnot engine~Second law;State variables
+Oscillations~SHM energy;Spring-mass system;Simple pendulum~Phase;Time period
+Waves~Standing waves and pipes;Beats;Wave speed~Superposition
+Electric Charges & Fields~Coulombs law;Electric field;Gauss law;Dipole~Field lines;Flux
+Electrostatic Potential & Capacitance~Capacitor combinations;Energy stored;Dielectrics;Potential of dipole~Equipotential surfaces;Conductors
+Current Electricity~Resistance and resistivity;Kirchhoff laws;Wheatstone and meter bridge;Resistor combinations~Drift velocity;Potentiometer;Electric power
+Moving Charges & Magnetism~Biot-Savart and arcs;Current loop dipole;Amperes law;Force on charge~Cyclotron;Galvanometer
+Magnetism & Matter~Bar magnet;Magnetic materials~Magnetic dipole in a field;Gauss law for magnetism
+Electromagnetic Induction~Faraday and Lenz law;Self and mutual inductance;Motional emf~Eddy currents
+Alternating Current~LCR circuits;Transformer;Power factor~RMS and peak;Resonance
+Electromagnetic Waves~EM spectrum;Wave characteristics~Displacement current
+Ray Optics~Lens combinations;Prism;Optical instruments;Refraction~Total internal reflection;Mirrors
+Wave Optics~YDSE;Polarisation and Brewster law~Huygens principle;Diffraction
+Dual Nature of Radiation~de Broglie wavelength;Photoelectric equation~Photoelectric laws
+Atoms~Bohr model;Hydrogen spectrum~Rutherford model;X-rays
+Nuclei~Binding energy;Radioactivity;Mass-energy~Nuclear density;Fission and fusion
+Semiconductor Electronics~Logic gates;Diode and rectifier;Zener diode~p-n junction;LED and solar cell
+Experimental Skills~Vernier and screw gauge;Meter bridge;Ohms law;Prism graph~Simple pendulum;Youngs modulus;Surface tension and viscosity;Specific heat;Diode characteristics
+1|Chemistry
+Some Basic Concepts~Mole concept;Limiting reagent;Empirical formula~Laws of combination;Significant figures
+Redox Reactions~Oxidation number;Balancing redox~Redox titrations;Types of redox
+Solutions~Colligative properties;Raoults law;Ideal and non-ideal;Concentration terms~Henrys law;van t Hoff factor
+Thermodynamics & Thermochemistry~First law and enthalpy;Entropy and Gibbs energy;Spontaneity~Hess law;Bond enthalpies
+Chemical Equilibrium~Kp and Kc;Le Chatelier;Equilibrium constant~Reaction quotient;Gibbs energy link
+Ionic Equilibrium~pH and buffers;Solubility product;Ionization constants~Salt hydrolysis;Common ion effect
+Electrochemistry~Faradays laws;Nernst equation;Kohlrausch law;Conductance~Cells and batteries;Electrolysis products
+Chemical Kinetics~Integrated rate equations;Half-life;Arrhenius equation;Order and molecularity~Collision theory;Rate constant
+Structure of Atom~Bohr model;Quantum numbers;Orbitals and nodes~Electronic configuration;Heisenberg principle
+Periodicity in Properties~Ionization enthalpy;Periodic trends;Electron affinity~Nomenclature above 100;Classification
+Chemical Bonding~VSEPR and hybridization;MOT;Dipole moment and bond parameters~Hydrogen bonding;Formal charge
+Organic: IUPAC Naming~IUPAC naming;Functional groups~Trivial names
+Organic: Isomerism~Structural isomerism;Geometrical isomerism;Optical isomerism~Conformations
+Organic: GOC~Inductive and resonance;Hyperconjugation;Carbocation stability~Electrophiles and nucleophiles;Reaction types
+Hydrocarbons~Alkene reactions;Aromaticity;Alkane reactions~Alkyne reactions;Preparation methods
+Haloalkanes & Haloarenes~SN1 and SN2;Stereochemistry;Preparation~Nature of C-X bond;Haloarene reactions
+Alcohols, Phenols & Ethers~Alcohol reactions;Phenol properties;Ether reactions~Preparation;Tests
+Aldehydes, Ketones & Acids~Named reactions;Nucleophilic addition;Grignard reagent;Oxidation and reduction~Aldol and Cannizzaro;Acid strength
+Amines~Basic character;Diazonium salts;Carbylamine and Hofmann~Preparation;Aniline reactions
+Biomolecules~Vitamins;Carbohydrates;Proteins and amino acids~Nucleic acids;Enzymes
+Purification & Analysis~Lassaigne test;Chromatography;Kjeldahl method~Distillation;Sublimation
+Coordination Compounds~Crystal field theory;Isomerism;Magnetism;Nomenclature~Werner theory;VBT
+d and f Block~Chemical properties;Magnetic properties;KMnO4 and K2Cr2O7~Lanthanoids;Alloys and catalysis
+p-Block Elements~Oxoacids;Hydrides of group 15 and 16;Noble gas compounds;Oxides~Carbon and boron compounds;Interhalogens
+Salt Analysis~Cation tests;Anion tests~Flame test;Group analysis
+Practical Chemistry~Titrations (KMnO4);Functional group tests;Salt analysis principles~Preparations (Mohrs salt, acetanilide);Enthalpy experiments
+2|Botany
+Cell: The Unit of Life~Mitochondria;Golgi and ER;Plastids;Ribosomes~Cell theory;Prokaryotic cell
+Cell Cycle & Division~Meiosis I;Mitosis;Interphase phases~Meiosis II;Significance
+The Living World~Taxonomic hierarchy;Binomial nomenclature~Taxonomical aids;Species concept
+Biological Classification~Five kingdoms;Fungi;Viroids and prions~Monera;Lichens
+Plant Kingdom~Algae classes;Gymnosperms;Pteridophytes;Bryophytes~Life cycles;Angiosperms
+Morphology of Flowering Plants~Flower and placentation;Families (Brassicaceae, Poaceae, Fabaceae);Inflorescence;Root and stem~Families (Malvaceae, Asteraceae, Solanaceae);Leaf modifications;Fruit and seed
+Anatomy of Flowering Plants~Secondary growth;Tissue systems;Monocot vs dicot~Meristems;Simple and complex tissues
+Respiration in Plants~Glycolysis;TCA cycle;Electron transport;Respiratory quotient~Fermentation;Amphibolic pathway
+Photosynthesis~Light reaction;C3 and C4 pathways;Photorespiration;Calvin cycle~Pigments;Limiting factors
+Plant Growth & Development~Growth regulators;Phases of growth;Differentiation~Photoperiodism;Vernalisation
+Sexual Reproduction in Plants~Pollination;Double fertilisation;Ovule and embryo sac;Microsporogenesis~Seed and fruit;Apomixis
+Molecular Basis of Inheritance~Transcription;DNA packaging;Lac operon;DNA fingerprinting;Translation and genetic code~DNA replication;Human genome project
+Principles of Inheritance~Mendelian laws;Linkage and crossing over;Pedigree;Chromosomal disorders;Sex determination~Co-dominance;Polygenic traits
+Microbes in Human Welfare~Industrial products;Sewage treatment~Biofertilisers;Household products
+Organisms & Populations~Population interactions;Growth models~Adaptations;Attributes
+Ecosystem~Productivity;Energy flow;Decomposition;Pyramids~Succession;Nutrient cycling
+Biodiversity & Conservation~Loss of biodiversity;Conservation;Hotspots~Patterns;Species-area
+3|Zoology
+Structural Organisation in Animals~Epithelial tissue;Connective tissue;Frog anatomy;Cockroach~Muscular and neural tissue;Earthworm
+Breathing & Gas Exchange~Gas exchange;Oxygen transport;Respiratory volumes~Disorders;Mechanism
+Body Fluids & Circulation~Coagulation;ECG;Blood groups;Cardiac cycle~Lymph;Circulatory pathways
+Excretory Products~Counter-current mechanism;RAAS and ADH;Tubule functions~Disorders;Dialysis
+Locomotion & Movement~Muscle contraction;Disorders;Joints;Skeletal system~Muscle types;Movement types
+Neural Control~Nerve impulse;Brain parts~Ear and eye;Reflex action;Meninges
+Chemical Coordination~Pituitary and hypothalamus;Thyroid;Adrenal;Pancreas~Hormone action;Disorders
+Animal Kingdom~Non-chordate phyla;Chordate classes;Aves and Pisces~Symmetry and coelom;Notochord
+Biomolecules (Bio)~Enzymes;Proteins;Metabolites;Lipids~Carbohydrates;Nucleic acids
+Human Reproduction~Gametogenesis;Menstrual cycle;Fertilisation;Placenta~Parturition;Lactation
+Reproductive Health~Birth control;ART;STDs~Family planning;Amniocentesis
+Human Health & Disease~Immunity;Common diseases;Drugs and alcohol;Lymphoid organs~Cancer;AIDS
+Biotech: Principles~PCR;Gel electrophoresis;Restriction enzymes;Cloning vectors~Bioreactors;Gene transfer
+Biotech: Applications~Insulin;Bt crops;RNA interference;Gene therapy~Transgenic animals;Biopiracy
+Evolution~Convergent and divergent evolution;Hardy-Weinberg;Natural selection;Human evolution~Evidences;Origin of life`;
+const CH=[];SYT.split('\n').forEach(l=>{if(/^\d\|/.test(l))CH.push({g:l.split('|')[1],ch:[]});else if(l.trim()){const p=l.split('~');CH[CH.length-1].ch.push({n:p[0],h:p[1].split(';'),l:p[2]?p[2].split(';'):[]})}});
+const BTS=[['Yakeen NEET 2.0 2027',`NEET-1|2026-07-19|0;0;0;0
+NEET-2|2026-08-02|1;0;0;0
+RBT-1|2026-08-16|0-1;0;0;0
+NEET-3|2026-08-30|2-3;1-3;1-2;1
+NEET-4|2026-09-13|4;4-5;3;2
+RBT-2|2026-09-27|0-4;0-5;0-3;0-2
+AITS-1|2026-10-04|0,3-4;0-1;0;0
+NEET-5|2026-10-18|5-7;6-8;4-5;3-4
+AITS-2|2026-11-01|2,5-7;3,8;1;1-2
+NEET-6|2026-11-22|8-10;9-10;6-7;5-6
+RBT-3|2026-12-06|0-10;0-10;0-7;0-6
+AITS-3|2026-12-13|8,10;4-5;2-3;3-4
+NEET-7|2026-12-27|11-16;11-12;8-9;7-8
+NEET-8|2027-01-10|17;13-14;10;9
+AITS-4|2027-01-17|9,11-13;2,6;4-5;5-6
+RBT-4|2027-01-31|0-17;0-14;0-10;0-9
+NEET-9|2027-02-14|18-22;15-17;11;10-11
+AITS-5|2027-02-21|14-17;7,11-12;6,10;7,9
+NEET-10|2027-02-28|23-24;18-20;12-13;12
+RBT-5|2027-03-07|0-24;0-20;0-13;0-12
+AITS-6|2027-03-14|18-19;13-15;11;8,10
+NEET-11|2027-03-17|all
+AITS-7|2027-03-21|20-22;16-19;12;11
+NEET-12|2027-03-24|all
+AITS-8|2027-03-28|23-26;9-10,20;7-9;14
+AITS-9|2027-04-04|27-30;21-24;14-16;12-13
+AITS-10|2027-04-11|all
+AITS-11|2027-04-18|all
+AITS-12|2027-04-21|all
+AITS-13|2027-04-25|all
+AITS-14|2027-04-28|all`],['Abhiyaan 700+',`NEET-1|2026-09-23|0;0;1;0
+NEET-2|2026-09-27|1;1;1;0
+AITS-1|2026-10-04|0,3-4;0-1;0;0
+RBT-1|2026-10-07|0-1;0-1;1;0
+NEET-3|2026-10-11|2;2;2;1
+NEET-4|2026-10-14|3;3;2;1
+RBT-2|2026-10-18|0-3;0-3;1-2;0-1
+NEET-5|2026-10-21|4;4;0;2
+NEET-6|2026-10-25|5;5;0;2
+RBT-3|2026-10-28|0-5;0-5;0-2;0-2
+AITS-2|2026-11-01|2,5-7;3,8;1;1-2
+NEET-7|2026-11-04|6;6;3;3
+NEET-8|2026-11-18|7;7;3;3
+RBT-4|2026-11-22|0-7;0-7;0-3;0-3
+NEET-9|2026-11-25|6-7;8;4;4
+NEET-10|2026-11-29|8;9;4;4
+RBT-5|2026-12-02|0-8;0-9;0-4;0-4
+NEET-11|2026-12-06|6-8;8-9;5;5
+NEET-12|2026-12-09|10;10;5;5
+AITS-3|2026-12-13|8,10;4-5;2-3;3-4
+RBT-6|2026-12-16|0-10;0-10;0-5;0-5
+NEET-13|2026-12-20|11;11;6;6
+NEET-14|2026-12-23|12;10-11;6;6
+RBT-7|2026-12-27|0-12;0-11;0-6;0-6
+NEET-15|2026-12-30|13-14;12;7;7
+NEET-16|2027-01-03|9;11-12;7;7
+RBT-8|2027-01-06|0-14;0-12;0-7;0-7
+NEET-17|2027-01-10|9,13-14;11-12;8;6-7
+NEET-18|2027-01-13|15;13;8;8
+AITS-4|2027-01-17|9,11-13;2,6;4-5;5-6
+RBT-9|2027-01-20|0-15;0-13;0-8;0-8
+NEET-19|2027-01-24|16;14;9;7-8
+NEET-20|2027-01-27|17;13-14;9;9
+RBT-10|2027-01-31|0-17;0-14;0-9;0-9
+NEET-21|2027-02-03|16-17;15;10;10
+NEET-22|2027-02-07|18;14-15;10;10
+RBT-11|2027-02-10|0-18;0-15;0-10;0-10
+NEET-23|2027-02-14|19;16;11;11
+NEET-24|2027-02-17|20;17;11;11
+AITS-5|2027-02-21|14-17;7,11-12;6,10;7,9
+RBT-12|2027-02-24|0-20;0-17;0-11;0-11
+NEET-25|2027-02-28|21;18;10-11;12
+NEET-26|2027-03-03|22;19;10-11;12
+RBT-13|2027-03-07|0-22;0-19;0-12;0-12
+AITS-6|2027-03-14|18-19;13-15;11;8,10
+NEET-27|2027-03-17|23;19,25;12;13
+AITS-7|2027-03-21|20-22;16-19;12;11
+NEET-28|2027-03-24|24;21;13;13
+AITS-8|2027-03-28|23-26;9-10,20;7-9;14
+RBT-14|2027-03-31|0-24;0-21,25;0-13;0-13
+AITS-9|2027-04-04|27-30;21-24;14-16;12-13
+NEET-29|2027-04-07|25-30;22-24;14-16;14
+AITS-10|2027-04-11|all
+NEET-30|2027-04-13|all
+RBT-15|2027-04-15|all
+AITS-11|2027-04-18|all
+NEET-31|2027-04-20|all
+AITS-12|2027-04-21|all
+NEET-32|2027-04-23|all
+AITS-13|2027-04-25|all
+AITS-14|2027-04-28|all
+NEET-33|2027-04-30|all`],['NEET 360',`NEET-1|2026-10-14|0-4;0-3;0-3;0-1
+NEET-2|2026-10-25|5-7;4-8;4-5;2-3
+AITS-2|2026-11-01|2,5-7;3,8;1;1-2
+RBT-1|2026-11-25|0-7;0-8;0-5;
+NBT-1|2026-12-06|0-7;0-8;0-5;0-3
+AITS-3|2026-12-13|8,10;4-5;2-3;3-4
+NEET-3|2026-12-23|8-11;9-10;6-7;4-5
+NEET-4|2027-01-03|12-15;11-12;8-9;6-7
+AITS-4|2027-01-17|9,11-13;2,6;4-5;5-6
+RBT-2|2027-01-27|0-15;0-12;0-9;0-7
+NBT-2|2027-02-10|0-15;0-12;0-9;0-7
+AITS-5|2027-02-21|14-17;7,11-12;6,10;7,9
+NEET-5|2027-03-03|16-23;13-19;10-11;8-11
+AITS-6|2027-03-14|18-19;13-15;11;8,10
+NBT-3|2027-03-17|16-26;13-22;10-13;8-13
+AITS-7|2027-03-21|20-22;16-19;12;11
+NEET-6|2027-03-24|all
+AITS-8|2027-03-28|23-26;9-10,20;7-9;14
+AITS-9|2027-04-04|27-30;21-24;14-16;12-13
+AITS-10|2027-04-11|all
+AITS-11|2027-04-18|all
+AITS-12|2027-04-21|all
+AITS-13|2027-04-25|all
+AITS-14|2027-04-28|all`],['Yakeen Plus 2026 (past batch)',`AITS-2/NEET|2025-11-02|5-7;2,8;1;1-2
+NEET-1|2025-11-05|0-2;0-1;0;0
+NEET-2|2025-11-09|3-5;2;1;1
+NEET-3|2025-11-12|6-8;3-5;2;2
+NEET-4|2025-11-16|9-11;6-8;3;3
+NEET-5|2025-11-19|12-14;9-10;4-5;4
+NEET-6|2025-11-23|15-17;11-13;6-7;5-6
+NEET-7|2025-11-26|18-20;14-16;8-9;7-8
+NEET-8|2025-11-30|21-23;17-19;10-11;9-10
+NEET-9|2025-12-03|24-26;21-22,25;12-13;11-12
+AITS-3/NEET|2025-12-07|8-10;3,11;2-3;3-4
+NEET-10|2025-12-10|27-30;23-25;14-16;13-14
+NEET-11|2025-12-14|0-8;0,2,9-13;0-4;0-1,7-8
+NEET-12|2025-12-17|9-16;1,6,14-15,21;5-9;2-6
+NEET-13|2025-12-21|17-24;3,7,16-17,22-23;10,12-13;9-10,14
+NEET-14|2025-12-24|25-30;4-5,8,18-19,24-25;11,14-16;11-13
+NEET-15|2025-12-28|0-8;0,2,9-13;0-4;0-1,7-8
+NEET-16|2025-12-31|9-16;1,6,14-15,21;5-9;2-6
+NEET-17|2026-01-04|17-24;3,7,16-17,22-23;10,12-13;9-10,14
+NEET-18|2026-01-07|25-30;4-5,8,18-19,24-25;11,14-16;11-13
+NEET-19|2026-01-11|0-8;0,2,9-13;0-4;0-1,7-8
+AITS-4/NEET|2026-01-18|0-14;0-6,8,11;0-5;0-6
+NEET-20|2026-01-21|9-16;1,6,14-15,21;5-9;2-6
+NEET-21|2026-01-25|17-24;3,7,16-17,22-23;10,12-13;9-10,14
+NEET-22|2026-01-28|25-30;4-5,8,18-19,24-25;11,14-16;11-13
+NEET-23|2026-02-01|0-8;0,2,9-13;0-4;0-1,7-8
+NEET-24|2026-02-04|9-16;1,6,14-15,21;5-9;2-6
+AITS-5/NEET|2026-02-08|0-17;0-6,8,11-14;0-6;0-7,9
+NEET-25|2026-02-11|17-24;3,7,16-17,22-23;10,12-13;9-10,14
+NEET-26|2026-02-18|25-30;4-5,8,18-19,24-25;11,14-16;11-13
+AITS-6/NEET|2026-02-22|0-19;0-8,11-16;0-6,10-11;0-11
+NEET-27|2026-02-25|0-16;0-1,3-5,8-14;0-9;0-8
+NEET-28|2026-03-01|17-30;2,6-7,15-19,21-25;10-16;9-14
+AITS-7/NEET|2026-03-08|0-22;0-8,11-18;0-7,10-11;0-11,14
+NEET-29|2026-03-11|0-16;0-1,3-5,8-14;0-9;0-8
+AITS-8/NEET|2026-03-15|0-16;0-1,3-5,8-14;0-9;0-8
+NEET-30|2026-03-18|17-30;2,6-7,15-19,21-25;10-16;9-14
+NEET-31|2026-03-20|all
+AITS-9/NEET|2026-03-22|23-29;19-23;8-9,14-15;12
+NEET-32|2026-03-25|all
+NEET-33|2026-03-27|all
+AITS-10/NEET|2026-03-29|17-30;2,6-7,15-19,21-25;10-16;9-14
+NEET-34|2026-04-01|all
+NEET-35|2026-04-03|all
+AITS-11/NEET|2026-04-05|all
+NEET-36|2026-04-08|all
+NEET-37|2026-04-10|all
+AITS-12/NEET|2026-04-12|all
+AITS-13/NEET|2026-04-15|all
+NEET-38|2026-04-17|all
+AITS-14/NEET|2026-04-19|all
+AITS-15/NEET|2026-04-22|all
+NEET-39|2026-04-24|all
+AITS-16/NEET|2026-04-26|all
+NEET-40|2026-04-29|all
+NEET-41|2026-05-01|all
+NEET-42|2026-05-03|all`]];
+const ldT=x=>x.trim().split('\n').map(l=>{const p=l.split('|');return{n:p[0],d:p[1],s:p[2]}});
+const tk=i=>(cfg.bt?'b'+cfg.bt+'_':'')+i;
+let TD=ldT(BTS[cfg.bt||0][1]);
+const HD=['Physics','Chemistry','Biology · Botany','Biology · Zoology'];
+let syl=Object.assign({t:{},r:{},n:{}},ld(SYK,{})),TT=ld(TKY,{}),sr=0;
+const bar=p=>'<div class="pb"><i style="width:'+Math.round(p)+'%"></i></div>';
+const pc=(a,b)=>b?a/b*100:0;
+function cnt(g,c){const x=CH[g].ch[c],n=x.h.length+x.l.length;let d=0;for(let t=0;t<n;t++)if(syl.t[g+'.'+c+'.'+t])d++;return[d,n]}
+function sylTop(){
+  const S=[[0,0],[0,0],[0,0]];let rd=0,rn=0,nd=0,nn=0;
+  CH.forEach((G,g)=>G.ch.forEach((x,c)=>{const q=cnt(g,c),s=g>1?2:g;S[s][0]+=q[0];S[s][1]+=q[1];
+    x.h.forEach((_,t)=>{rd+=syl.r[g+'.'+c+'.'+t]||0;rn+=6});x.l.forEach((_,t)=>{rd+=syl.r[g+'.'+c+'.'+(x.h.length+t)]||0;rn+=3});
+    if(g>1){nd+=syl.n[g+'.'+c]||0;nn+=5}}));
+  const T=S.reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]);
+  const row=(n,p)=>'<div class="st"><span>'+n+'</span><b>'+Math.round(p)+'%</b></div>'+bar(p);
+  $('sylsum').innerHTML=row('Overall syllabus',pc(T[0],T[1]))+['Physics','Chemistry','Biology'].map((n,i)=>row(n,pc(S[i][0],S[i][1]))).join('')+row('Revision done',pc(rd,rn))+row('NCERT biology reads',pc(nd,nn))+'<div class="ratio">'+(T[1]-T[0])+' topics left</div>';
+}
+function chHTML(g,c){const x=CH[g].ch[c],q=cnt(g,c);return '<details class="ch" data-g="'+g+'" data-c="'+c+'"><summary><input type="checkbox" data-a="c" data-g="'+g+'" data-c="'+c+'"'+(q[0]===q[1]?' checked':'')+'><span>'+esc(x.n)+'</span><em>'+q[0]+'/'+q[1]+'</em></summary><div class="tb"></div></details>'}
+const bx=(a,k,n,r)=>Array.from({length:n},(_,v)=>'<input type="checkbox" data-a="'+a+'" data-k="'+k+'" data-v="'+(v+1)+'"'+(r>v?' checked':'')+'>').join('');
+function tbHTML(g,c){
+  const x=CH[g].ch[c];
+  let o=x.h.concat(x.l).map((nm,t)=>{const hi=t<x.h.length,k=g+'.'+c+'.'+t;return '<div class="tp"><label><input type="checkbox" data-a="t" data-k="'+k+'"'+(syl.t[k]?' checked':'')+'> <b class="'+(hi?'hi':'lo')+'">'+(hi?'HIGH':'LOW')+'</b> '+esc(nm)+'</label><div class="rv"><small>Revise</small>'+bx('r',k,hi?6:3,syl.r[k]||0)+'</div></div>'}).join('');
+  if(g>1){const k=g+'.'+c;o+='<div class="tp"><label>📖 NCERT reading (5 times)</label><div class="rv">'+bx('n',k,5,syl.n[k]||0)+'</div></div>'}
+  return o}
+function renderSyl(){sylTop();$('sylbody').innerHTML=CH.map((G,g)=>'<h2>'+HD[g]+'</h2><div class="chl">'+G.ch.map((_,c)=>chHTML(g,c)).join('')+'</div>').join('')}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.dataset&&d.dataset.g!==undefined&&!d.dataset.f){d.querySelector('.tb').innerHTML=tbHTML(+d.dataset.g,+d.dataset.c);d.dataset.f=1}},true);
+$('p_sy').onchange=e=>{
+  const t=e.target,a=t.dataset.a;if(!a)return;let g,c;
+  if(a==='c'){g=+t.dataset.g;c=+t.dataset.c;const x=CH[g].ch[c];for(let i=0;i<x.h.length+x.l.length;i++){const k=g+'.'+c+'.'+i;if(t.checked)syl.t[k]=1;else delete syl.t[k]}}
+  else{const p=t.dataset.k.split('.'),k=t.dataset.k;g=+p[0];c=+p[1];
+    if(a==='t'){if(t.checked)syl.t[k]=1;else delete syl.t[k]}
+    else{const v=+t.dataset.v;(a==='r'?syl.r:syl.n)[k]=t.checked?v:v-1}}
+  sv(SYK,syl);
+  const d=document.querySelector('details.ch[data-g="'+g+'"][data-c="'+c+'"]'),q=cnt(g,c);
+  d.querySelector('summary em').textContent=q[0]+'/'+q[1];d.querySelector('summary input').checked=q[0]===q[1];
+  if(d.dataset.f)d.querySelector('.tb').innerHTML=tbHTML(g,c);
+  sylTop()};
+const rng=s=>s?s.split(',').flatMap(p=>{const q=p.split('-').map(Number),b=q.length>1?q[1]:q[0];return Array.from({length:b-q[0]+1},(_,i)=>q[0]+i)}):[];
+const cov=i=>{const s=TD[i].s;return s==='all'?CH.map(G=>G.ch.map((_,c)=>c)):s.split(';').map(rng)};
+const fd=(d,o)=>new Date(d+'T00:00:00').toLocaleDateString('en',o);
+function renderTests(){
+  const td=dk(Date.now()),ms=TD.map((_,i)=>TT[tk(i)]&&+TT[tk(i)].m>0?+TT[tk(i)].m:0).filter(x=>x>0);
+  const nx=TD.findIndex(x=>x.d>=td);let h='<div class="ratio">No upcoming tests.</div>';
+  if(nx>=0){let d=0,n=0;const pend=[];
+    cov(nx).forEach((cs,g)=>cs.forEach(c=>{const q=cnt(g,c);d+=q[0];n+=q[1];const x=CH[g].ch[c];for(let t=0;t<x.h.length&&pend.length<4;t++)if(!syl.t[g+'.'+c+'.'+t])pend.push(x.n+': '+x.h[t])}));
+    const dl=Math.round((new Date(TD[nx].d+'T00:00:00')-new Date(td+'T00:00:00'))/864e5);
+    h='<div class="st"><b>'+TD[nx].n+'</b><span>'+(dl===0?'Today':dl+' days left')+' · '+fd(TD[nx].d,{day:'numeric',month:'short'})+'</span></div>'+bar(pc(d,n))+'<div class="ratio">Syllabus ready for this test: '+Math.round(pc(d,n))+'%</div>'+(pend.length?'<div class="sbest">Revise first:</div>'+pend.map(x=>'<div class="sbest" style="color:var(--text)">• '+esc(x)+'</div>').join(''):'')}
+  $('tsnext').innerHTML=h;
+  const an=TD.filter((_,i)=>TT[tk(i)]&&TT[tk(i)].a).length;
+  $('tsstats').innerHTML='<div class="mini">Average<b>'+(ms.length?Math.round(ms.reduce((a,b)=>a+b)/ms.length):'-')+'</b><em>&nbsp;</em></div><div class="mini">Best<b>'+(ms.length?Math.max(...ms):'-')+'</b><em>&nbsp;</em></div><div class="mini">Analysed<b>'+an+'/'+TD.length+'</b><em>tests</em></div>';
+  $('tslist').innerHTML=TD.map((x,i)=>'<div class="row"><div><b>'+x.n+'</b><small>'+fd(x.d,{day:'numeric',month:'short',year:'2-digit'})+(x.s==='all'?' · Full syllabus':'')+'</small></div><div class="ta"><input type="number" class="mk" data-i="'+i+'" min="0" max="720" placeholder="marks" value="'+((TT[tk(i)]&&TT[tk(i)].m)||'')+'"><label><input type="checkbox" data-i="'+i+'"'+(TT[tk(i)]&&TT[tk(i)].a?' checked':'')+'> analysed</label></div></div>').join('');
+  const ct=CH.map(G=>G.ch.map(()=>[0,0]));
+  TD.forEach((_,i)=>cov(i).forEach((cs,g)=>cs.forEach(c=>{if(ct[g]&&ct[g][c]){ct[g][c][0]++;if(TT[tk(i)]&&TT[tk(i)].a)ct[g][c][1]++}})));
+  $('tsch').innerHTML=CH.map((G,g)=>{let a=0,t=0;ct[g].forEach(x=>{t+=x[0];a+=x[1]});return '<details class="ch"><summary><span>'+HD[g]+'</span><em>'+Math.round(pc(a,t))+'%</em></summary>'+G.ch.map((x,c)=>'<div class="tp"><div class="st"><span>'+esc(x.n)+'</span><span>'+ct[g][c][1]+'/'+ct[g][c][0]+' tests</span></div>'+bar(pc(ct[g][c][1],ct[g][c][0]))+'</div>').join('')+'</details>'}).join('');
+}
+$('bsel').innerHTML=BTS.map((b,i)=>'<option value="'+i+'">'+b[0]+'</option>').join('');$('bsel').value=cfg.bt||0;
+$('bsel').onchange=e=>{cfg.bt=+e.target.value;sv(CK,cfg);TD=ldT(BTS[cfg.bt][1]);renderTests()};
+$('p_ts').onchange=e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;TT[tk(i)]=TT[tk(i)]||{};if(t.classList.contains('mk'))TT[tk(i)].m=t.value;else TT[tk(i)].a=t.checked;sv(TKY,TT);renderTests()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['tm','sy','ts'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t);
+  if(b.dataset.t==='sy'){if(!sr){renderSyl();sr=1}else sylTop()}
+  if(b.dataset.t==='ts')renderTests();
+  window.scrollTo(0,0)});
+function showDay(k){
+  const es=hist.filter(h=>dk(h.t)===k),el=$('dayd');el.hidden=false;
+  const ttl=fd(k,{weekday:'long',day:'numeric',month:'short'});
+  if(!es.length){el.innerHTML='<div class="card"><div class="label"><span>'+ttl+'</span></div><div class="ratio">No study saved on this day.</div></div>';return}
+  let st=0,id=0;const sb={},ac={},tc={},xc={};
+  es.forEach(h=>{st+=h.study;id+=h.idle;for(const x in h.sub||{})sb[x]=(sb[x]||0)+h.sub[x];for(const x in h.act||{})ac[x]=(ac[x]||0)+h.act[x];for(const x in h.tst||{})tc[x]=(tc[x]||0)+h.tst[x];for(const x in h.ana||{})xc[x]=(xc[x]||0)+h.ana[x]});
+  const mx=Math.max(1,...Object.values(sb));
+  el.innerHTML='<div class="card"><div class="label"><span>'+ttl+'</span><span>'+es.length+' sessions</span></div><div class="time" style="font-size:28px">'+hm(st)+'</div><div class="ratio">Not studying '+hm(id)+(st+id?' · Focus '+Math.round(st/(st+id)*100)+'%':'')+(st>=18e5?' · Streak day ✓':'')+'</div>'+Object.keys(sb).map(x=>'<div class="st"><span>'+(SUB[x]||x)+'</span><span>'+hm(sb[x])+'</span></div>'+bar(sb[x]/mx*100)).join('')+Object.keys(tc).map(x=>'<div class="st"><span>'+(TN[x]||x)+' test</span><span>'+hm(tc[x])+'</span></div>').join('')+Object.keys(xc).map(x=>'<div class="st"><span>'+(TN[x]||x)+' analysis</span><span>'+hm(xc[x])+'</span></div>').join('')+Object.keys(ac).map(x=>'<div class="st"><span>'+esc(x)+'</span><span>'+hm(ac[x])+'</span></div>').join('')+es.filter(h=>h.n).map(h=>'<div class="sbest">• '+esc(h.n)+'</div>').join('')+'</div>';
+}
+$('heat').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)showDay(k)};
+
+function cd(){const e=$('cdt');if(!cfg.neet){e.textContent='Set NEET date in Tools';$('cdh').textContent='';return}
+  const t=new Date(cfg.neet+'T14:00:00')-Date.now();
+  if(t<=0){e.textContent='Exam time!';$('cdh').textContent='All the best, doctor!';return}
+  const h=Math.floor(t/36e5),d=Math.floor(h/24);
+  e.textContent=d+'d '+String(h%24).padStart(2,'0')+'h '+String(Math.floor(t%36e5/6e4)).padStart(2,'0')+'m';
+  $('cdh').textContent=h.toLocaleString('en-IN')+' hours left · about '+Math.floor(t/864e5*cfg.goal).toLocaleString('en-IN')+' study hours at your '+cfg.goal+'h goal'}
+cd();setInterval(()=>{if(!document.hidden)cd()},30000);document.addEventListener('visibilitychange',cd);
+document.addEventListener('visibilitychange',()=>{tick();loop()});
+$('pomo').checked=cfg.pomo;$('goal').value=cfg.goal;$('nd').value=cfg.neet;
+renderH();neet();ui();tick();loop();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
